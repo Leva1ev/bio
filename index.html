@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>bio</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <select id="people", onchange="changePerson()">
+      <option value="leva">leva</option>
+      <option value="joshey25">joshey25</option>
+    </select>
+    <div class="content"> 
+      <h1 class="title">yo, I'm <span id="cycledText"></span><span class="cursor">|</span></h1>
+      <hr>
+      <p>a random sentence about myself</p>
+      <ul>
+        <li>I have done 690 problems on codeforces</li>
+        <li>sammyuri orz</li>
+      </ul>
+    </div>
+    <button class="secretButton" onclick="showButton()">+free cookie</button>
+    <br></br>
+    <div id="secretSection"></div>
+    <script src="script.js"></script>
+  </body>
+</html>
