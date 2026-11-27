@@ -1,69 +1,38 @@
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap');
-body{
-  padding: 25px;
-  background-color: #F8FAFC;
-  font-family: google sans;
-}
-p{
-  color: darkblue;
-}
-li{
-  color: darkblue
-}
-.title {
-	color: skyblue;
-  margin-top: 5px;
-}
-hr{
-  width: 25px;
-  text-align: left;
-  margin-left: 5px; 
-}
-.content{
-  border-width: 2px;
-  color: lightskyblue;
-  border-style: solid;
-  padding: 25px;
-  border-radius: 50px;
-}
-.secretButton{
-  margin-top: 25px;
-  padding: 5px;
-  background-color: #F8FAFC;
-  color:darkblue;
-  border-radius: 5px;
-  font-family: google sans;
-  border-color: lightskyblue;
-}
-.secretButton:hover{
-  background-color: #F1F5F9;
-}
-#people {
-  border-width: 2px;
-  color: darkblue;
-  border-style: solid;
-  padding: 5px;
-  border-radius: 50px;
-  margin-bottom: 25px;
-  border-color: lightskyblue;
-  font-family: google sans;
-}
-
-#people::selection {
-  border-color: lightskyblue;
-}
-
-/* cool typing thing */
-#cycledText{
-  color: royalblue;
-}
-.cursor {
-  color: royalblue;
-  display: inline-block;
-  margin-left: 2px;
-  animation: blink 0.7s infinite;
-}
-@keyframes blink {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0; }
-}
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+  *, *::before, *::after { box-sizing: inherit; }
+  html, body { height: 100%; margin: 0; background: #1b1550; }
+  .hero {
+    --ink: #fff; --soft: #fff1e2; --shadow: 0 3px 0 rgba(27,21,80,.5), 0 0 40px rgba(255,138,92,.4);
+    --btn-bg: #f3d9a4; --btn-ink: #1b1550; --tg-bg: rgba(27,21,80,.4); --tg-ink: #fff;
+    position: relative; height: 100%; min-height: 520px; overflow: hidden;
+    background: linear-gradient(180deg, #1b1550, #b2476e 50%, #ff8a5c 58%, #2aa8a0 58.1%);
+    font-family: "DM Sans", system-ui, sans-serif; color: var(--ink);
+  }
+  .hero[data-theme="sunrise"] {
+    --ink: #0b2a4a; --soft: #14395e; --shadow: 0 3px 0 rgba(255,255,255,.6);
+    --btn-bg: #0b2a4a; --btn-ink: #fff; --tg-bg: rgba(255,255,255,.55); --tg-ink: #0b2a4a;
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .copy { position: absolute; left: clamp(20px, 6vw, 88px); top: clamp(56px, 11vh, 130px); max-width: 30rem; pointer-events: none; }
+  .copy a { pointer-events: auto; }
+  h1 {
+    font-family: "Unbounded", "Arial Black", sans-serif; font-weight: 800; color: var(--ink);
+    font-size: clamp(2.4rem, 7vw, 5.2rem); line-height: .98; letter-spacing: -.02em;
+    margin: 0 0 1rem; text-shadow: var(--shadow); transition: color .6s;
+  }
+  p { margin: 0 0 1.6rem; font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.5; max-width: 26rem; color: var(--soft); transition: color .6s; }
+  a.btn {
+    display: inline-block; padding: .85rem 1.5rem; border-radius: 999px; background: var(--btn-bg); color: var(--btn-ink);
+    font-weight: 500; text-decoration: none; transition: transform .15s ease, background .6s, color .6s;
+  }
+  a.btn:hover { transform: translateY(-2px); }
+  .toggle {
+    position: absolute; top: calc(env(safe-area-inset-top, 0px) + 16px); right: 16px; display: flex; gap: 2px; padding: 4px;
+    border-radius: 999px; background: var(--tg-bg); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .toggle button {
+    font: 500 .9rem "DM Sans", system-ui, sans-serif; padding: .45rem 1rem; border: 0; border-radius: 999px;
+    background: transparent; color: var(--tg-ink); cursor: pointer;
+  }
+  .toggle button[aria-pressed="true"] { background: var(--btn-bg); color: var(--btn-ink); }
+  a.btn:focus-visible, .toggle button:focus-visible { outline: 3px solid #8ff5e4; outline-offset: 3px; }
