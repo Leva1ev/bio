@@ -3,22 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hey, I'm leva!</title>
+<title>leva</title>
 <link rel="icon" type="image/png" href="favicon.png">
-<link rel="stylesheet" href="styles.css" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;800&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root { box-sizing: border-box; }
+  *, *::before, *::after { box-sizing: inherit; }
+  html, body { margin: 0; background: #1b1550; overflow: hidden; overscroll-behavior: none; }
+  .hero {
+    --ink: #fff; --soft: #fff1e2; --shadow: 0 3px 0 rgba(27,21,80,.5), 0 0 40px rgba(255,138,92,.4);
+    position: relative; height: 100vh; height: 100lvh; min-height: 520px; overflow: hidden; touch-action: none;
+    background: linear-gradient(180deg, #1b1550, #b2476e 50%, #ff8a5c 58%, #2aa8a0 58.1%);
+    font-family: "DM Sans", system-ui, sans-serif; color: var(--ink);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .copy { position: absolute; left: clamp(20px, 6vw, 88px); top: calc(env(safe-area-inset-top, 0px) + clamp(48px, 10vh, 120px)); max-width: 36rem; pointer-events: none; }
+  h1 {
+    font-family: "Unbounded", "Arial Black", sans-serif; font-weight: 800; color: var(--ink);
+    font-size: clamp(2.2rem, 6vw, 4.6rem); line-height: 1.02; letter-spacing: -.02em;
+    margin: 0 0 1rem; text-shadow: var(--shadow); transition: color .6s;
+  }
+  p { margin: 0 0 1.6rem; font-size: clamp(1rem, 1.6vw, 1.2rem); line-height: 1.5; max-width: 28rem; margin-bottom: 0; color: var(--soft); transition: color .6s; }
+</style>
 </head>
 <body>
-<section class="hero" data-theme="sunset">
+<section class="hero">
   <canvas id="c" aria-hidden="true"></canvas>
-  <div class="toggle" role="group" aria-label="Time of day">
-    <button type="button" data-theme="sunrise" aria-pressed="false">Sunrise</button>
-    <button type="button" data-theme="sunset" aria-pressed="true">Sunset</button>
-  </div>
   <div class="copy">
-    <h1 class="intro">Hey, I'm leva</h1>
-    <p>I'm your average codeforces enjoyer who also does some programming hobby projects.</p>
+    <h1>Hey, I’m leva!</h1>
+    <p>I’m your average codeforces enjoyer who also does some programming hobby projects</p>
   </div>
 </section>
 
@@ -26,7 +40,7 @@
 <script>
 (function () {
   if (!window.THREE) return;
-  var T = THREE, cv = document.getElementById('c'), hero = document.querySelector('.hero');
+  var T = THREE, cv = document.getElementById('c');
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var R; try { R = new T.WebGLRenderer({ canvas: cv, antialias: true }); } catch (e) { return; }
   R.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
@@ -148,7 +162,8 @@
       '  vec3 d = normalize(vD); float h = max(d.y, 0.);',
       '  vec3 c = mix(uHor, uMid, smoothstep(0., .22, h)); c = mix(c, uTop, smoothstep(.12, .75, h));',
       '  float sd = max(dot(d, uSun), 0.);',
-      '  c += uSunCol * (pow(sd, 8.) * .3 + pow(sd, 200.) * .9);',
+      '  float glow = pow(sd, 8.) * .3 + pow(sd, 200.) * .9;',
+      '  c = mix(c + uSunCol * glow, mix(c, vec3(1., .84, .56), clamp(glow * 1.1, 0., .8)), 1. - uStars);',
       '  float cv = 0.;',
       '  if (d.y > .02) {',
       '    vec2 cp = d.xz / (d.y + .14) * 1.3 + vec2(uTime * .01, 0.);',
@@ -156,7 +171,7 @@
       '    vec3 cc = mix(uMid * .8, uSunCol, .3 + .6 * pow(sd, 3.));',
       '    c = mix(c, mix(cc, vec3(1.), .25 * (1. - uStars)), cv * .8);',
       '  }',
-      '  c = mix(c, uSunCol, smoothstep(.9987, .9990, sd));',
+      '  c = mix(c, mix(uSunCol, vec3(1.), .6 * (1. - uStars)), smoothstep(.9987, .9990, sd));',
       '  vec3 sg = d * 230.; float s = hash(floor(sg)); float sr = smoothstep(.34, .06, length(fract(sg) - .5));',
       '  c += (1. - cv) * step(.9975, s) * sr * smoothstep(.25, .6, h) * uStars * (.5 + .5 * sin(uTime * 2. + s * 80.));',
       '  gl_FragColor = vec4(c, 1.);',
@@ -283,11 +298,11 @@
   // beach details: rocks, scallop shells, starfish, umbrella, towel, table with a drink
   var seed = 7; function rnd() { seed = seed * 16807 % 2147483647; return (seed - 1) / 2147483646; }
   function put(m, x, z, lift) { m.position.set(x, ground(x, z) + lift, z); m.castShadow = m.receiveShadow = true; scene.add(m); return m; }
-  var rockM = new T.MeshStandardMaterial({ color: 0x7a736d, roughness: 1, flatShading: true, map: rockTex, normalMap: rockN, normalScale: new T.Vector2(.6, .6) });
+  var rockM = new T.MeshStandardMaterial({ color: 0x7a736d, roughness: 1, flatShading: true, shadowSide: T.FrontSide, map: rockTex, normalMap: rockN, normalScale: new T.Vector2(.6, .6) });
   function rock(x, z, s) {
     var g = new T.IcosahedronGeometry(1, 1), p = g.attributes.position, v = new T.Vector3();
     for (var i = 0; i < p.count; i++) { v.fromBufferAttribute(p, i); v.multiplyScalar(.8 + .25 * Math.sin(v.x * 5.1 + v.y * 3.7 + v.z * 4.3)); p.setXYZ(i, v.x, v.y * .6, v.z); }
-    g.computeVertexNormals(); var m = put(new T.Mesh(g, rockM), x, z, s * .1); m.scale.setScalar(s); m.rotation.y = rnd() * 6;
+    g.computeVertexNormals(); var m = put(new T.Mesh(g, rockM), x, z, s * .1); m.scale.setScalar(s); m.rotation.y = rnd() * 6; m.receiveShadow = false;   // front-face shadows would self-shadow (acne) otherwise
   }
   rock(-6.8, 13.5, 1); rock(-5.4, 12.6, .55); rock(-8, 12.2, .45); rock(8.6, 15, .7); rock(9.8, 14.4, .4);
 
@@ -297,10 +312,10 @@
   shellG.computeVertexNormals();
   for (i = 0; i < 7; i++) { var sh = put(new T.Mesh(shellG, shellM), -9 + rnd() * 18, 6.5 + rnd() * 9, .02); sh.rotation.y = rnd() * 6; sh.scale.setScalar(.9 + rnd() * .7); }
 
-  var starS = new T.Shape(), starM = new T.MeshStandardMaterial({ color: 0xb5303a, roughness: .7, map: starTex });
+  var starS = new T.Shape(), starM = new T.MeshStandardMaterial({ color: 0xb5303a, roughness: .7, shadowSide: T.FrontSide, map: starTex });
   for (i = 0; i < 10; i++) { var rr = i % 2 ? .2 : .62, ang = i * Math.PI / 5; i ? starS.lineTo(Math.cos(ang) * rr, Math.sin(ang) * rr) : starS.moveTo(rr, 0); }
   var starG = new T.ExtrudeGeometry(starS, { depth: .12, bevelEnabled: false }); starG.rotateX(-Math.PI / 2);
-  [[3.2, 6.8], [-3.5, 9.2], [-1, 14]].forEach(function (o) { put(new T.Mesh(starG, starM), o[0], o[1], .04).rotation.y = rnd() * 6; });
+  [[3.2, 6.8], [-3.5, 9.2], [-1, 14]].forEach(function (o) { var sf = put(new T.Mesh(starG, starM), o[0], o[1], .04); sf.rotation.y = rnd() * 6; sf.receiveShadow = false; });
 
   function stripes(c1, c2, n, horiz) {
     var cn = document.createElement('canvas'); cn.width = cn.height = 128; var x = cn.getContext('2d');
@@ -312,7 +327,14 @@
   var pole = new T.Mesh(new T.CylinderGeometry(.05, .05, 3.6, 8), new T.MeshStandardMaterial({ color: 0xf2e9dc })); pole.position.y = 1.8; um.add(cast(pole));
   var can = new T.Mesh(new T.ConeGeometry(2.1, .9, 16, 1, true), new T.MeshStandardMaterial({ map: stripes('#ff6b4a', '#fff4e6', 8), side: T.DoubleSide, roughness: .8 })); can.position.y = 3.55; um.add(cast(can));
   put(um, 4.6, 13.2, 0); um.rotation.z = -.16; um.rotation.y = .4;
-  put(new T.Mesh(new T.BoxGeometry(1.2, .05, 2.3), new T.MeshStandardMaterial({ map: stripes('#2fb8b0', '#fff4e6', 7, true), roughness: 1 })), 6.4, 15.2, .04).rotation.y = .35;
+  var towelG = new T.PlaneGeometry(1.2, 3, 8, 20), towelP = towelG.attributes.position, tcos = Math.cos(.35), tsin = Math.sin(.35);
+  towelG.rotateX(-Math.PI / 2);
+  for (i = 0; i < towelP.count; i++) {   // every vertex follows the ground height, plus a few soft wrinkles
+    var lx = towelP.getX(i), lz = towelP.getZ(i), wx = 6.4 + lx * tcos + lz * tsin, wz = 15.2 - lx * tsin + lz * tcos;
+    towelP.setXYZ(i, wx, ground(wx, wz) + .035 + .012 * Math.sin(lx * 9 + lz * 5), wz);
+  }
+  towelG.computeVertexNormals();
+  var towel = new T.Mesh(towelG, new T.MeshStandardMaterial({ map: stripes('#2fb8b0', '#fff4e6', 9, true), roughness: 1, side: T.DoubleSide })); towel.castShadow = towel.receiveShadow = true; scene.add(towel);
 
   // little table with a drink
   var tbl = new T.Group(), wood = new T.MeshStandardMaterial({ color: 0xb98a5a, roughness: .8, map: woodTex, normalMap: nmap(woodTex, 1.4), normalScale: new T.Vector2(.6, .6) });
@@ -507,9 +529,11 @@
   }
 
   var mx = 0, my = 0, smx = 0, smy = 0;
-  if (!reduce) addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
+  var coarse = matchMedia('(pointer: coarse)').matches;   // phones and tablets
+  if (!reduce && !coarse) addEventListener('pointermove', function (e) { mx = e.clientX / innerWidth * 2 - 1; my = e.clientY / innerHeight * 2 - 1; });
 
   function render() {
+    if (coarse) { mx = .45 * Math.sin(t * .11); my = .25 * Math.sin(t * .08 + 1); }   // touch screens: a slow, smooth drift instead of the camera following your finger
     smx += (mx - smx) * .04; smy += (my - smy) * .04;
     cam.position.set(smx * 2.5, 4.8 - smy * .5 + Math.sin(t * .5) * .1, 26);
     cam.lookAt(lookX + smx * 3, 12.3 - smy * 1.5, -60);
@@ -522,7 +546,7 @@
   }
 
   function resize() {
-    var w = cv.clientWidth, h = cv.clientHeight, a = w / h, portrait = a < 1;
+    var w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return; var a = w / h, portrait = a < 1;
     R.setSize(w, h, false); cam.aspect = a; cam.fov = portrait ? 72 : 55; cam.updateProjectionMatrix();
     lookX = portrait ? 22 : 0;
     palms.forEach(function (p) { p.position.x = p.userData.x * (portrait ? .45 : 1); });
@@ -536,15 +560,7 @@
     render(); requestAnimationFrame(frame);
   }
 
-  function setTheme(name) {
-    target = name === 'sunrise' ? 1 : 0; hero.dataset.theme = name;
-    document.querySelectorAll('.toggle button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.theme === name)); });
-    if (reduce) { k = target; render(); }
-  }
-  document.querySelectorAll('.toggle button').forEach(function (b) { b.addEventListener('click', function () { setTheme(b.dataset.theme); }); });
-
-  addEventListener('resize', resize);
-  setTheme(matchMedia('(prefers-color-scheme: light)').matches ? 'sunrise' : 'sunset'); k = target;
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(cv); else addEventListener('resize', resize);
   resize();
   if (!reduce) requestAnimationFrame(frame);
 })();
